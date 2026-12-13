@@ -57,7 +57,7 @@ jobs:
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
+          image-ref: ghcr.io/polinasereda/pipeline-lab:${{ steps.meta.outputs.version }}
           severity: CRITICAL
           exit-code: "1"
       - name: Login to GHCR
