@@ -12,11 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
+          cache: 'pip'
+          cache-dependency-path: 'app/requirements-dev.txt'
       - run: pip install -r app/requirements-dev.txt
 
       - run: ruff check app
@@ -28,11 +28,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build image
-        run: |
-          docker build --build-arg APP_VERSION=${{ github.sha }} \
-            -t ghcr.io/polinasereda/pipeline-lab:${{ github.sha }} app
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          push: false
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+        
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
