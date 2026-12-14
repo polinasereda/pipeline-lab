@@ -76,3 +76,41 @@ jobs:
           build-args: APP_VERSION=${{ github.ref_name }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull image
+        run: docker pull ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
+
+      - name: Run container
+        run: docker run -d -p 8000:8000 --name smoke-app ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
+
+      - name: Wait and test /health
+        run: |
+          # Ждем до 10 секунд, пока приложение поднимется
+          for i in {1..5}; do
+            if curl -s http://localhost:8000/health | grep -q '"status":"ok"'; then
+              echo "Health check passed!"
+              exit 0
+            fi
+            echo "Waiting for app... attempt $i"
+            sleep 2
+          done
+          echo "Health check failed!"
+          docker logs smoke-app
+          exit 1
+
+      - name: Check version
+        run: |
+          # Проверяем, что в ответе есть версия (хэш коммита)
+          curl -s http://localhost:8000 | grep -q "${{ github.sha }}" || (echo "Version mismatch!" && exit 1)
