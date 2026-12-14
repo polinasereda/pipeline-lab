@@ -90,11 +90,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull image
-        run: docker pull ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
-
+        run: docker pull ghcr.io/polinasereda/pipeline-lab:sha-${{ github.sha }}
       - name: Run container
-        run: docker run -d -p 8000:8000 --name smoke-app ghcr.io/polinasereda/pipeline-lab:${{ github.sha }}
-
+        run: docker run -d -p 8000:8000 --name smoke-app ghcr.io/polinasereda/pipeline-lab:sha-${{ github.sha }}
       - name: Wait and test /health
         run: |
           # Ждем до 10 секунд, пока приложение поднимется
