@@ -110,5 +110,5 @@ jobs:
 
       - name: Check version
         run: |
-          # Проверяем, что в ответе есть версия (хэш коммита)
-          curl -s http://localhost:8000 | grep -q "${{ github.sha }}" || (echo "Version mismatch!" && exit 1)
+          # Проверяем, что приложение вернуло версию (для main это github.ref_name)
+          curl -s http://localhost:8000 | grep -q "${{ github.ref_name }}" || (echo "Version mismatch!" && exit 1)
